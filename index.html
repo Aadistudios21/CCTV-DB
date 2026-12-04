@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CCTV Alert Monitoring System</title>
+<style>
+:root{--blue:#164e8a;--light:#eef4fa;--bd:#d5deea;--ink:#182230;--bg:#f4f6f9;--card:#fff;--hd:#f0f4f8;--sec:#e8eef5;--sect:#173b61;--dgb:#fee8e7;--dg:#9b2520;--mu:#657386;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--blue:#2d6cb5;--light:#1d2733;--bd:#33404f;--ink:#e6ebf2;--bg:#10151c;--card:#1a212b;--hd:#232d3a;--sec:#2a3645;--sect:#9cc3f0;--dgb:#3a1f1f;--dg:#f2a19b;--mu:#98a2b3}}
+:root[data-theme=dark]{color-scheme:dark;--blue:#2d6cb5;--light:#1d2733;--bd:#33404f;--ink:#e6ebf2;--bg:#10151c;--card:#1a212b;--hd:#232d3a;--sec:#2a3645;--sect:#9cc3f0;--dgb:#3a1f1f;--dg:#f2a19b;--mu:#98a2b3}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+header{background:var(--blue);color:#fff;padding:18px 20px}header h1{margin:0;font-size:22px}
+main{max-width:1400px;margin:20px auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 14px;color:var(--sect)}h3{font-size:15px;color:var(--sect);margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+input,select,button{font:inherit}input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--ink);min-height:44px}
+input[type=file]{padding:7px}button{border:0;border-radius:7px;padding:10px 14px;cursor:pointer;font-weight:600;min-height:44px}
+.primary{background:var(--blue);color:#fff}.secondary{background:var(--sec);color:var(--sect)}.danger{background:var(--dgb);color:var(--dg)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.dt{display:flex;gap:6px}.dt input[type=date]{width:52px;padding:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,td{border-bottom:1px solid var(--bd);padding:9px;text-align:left;vertical-align:top}th{background:var(--hd)}
+.tw{overflow:auto}.photo{width:76px;height:62px;object-fit:cover;border-radius:5px;margin:3px;cursor:zoom-in}
+.muted{color:var(--mu);font-size:12px}.hidden{display:none}.note{margin-top:8px;color:var(--mu);font-size:13px}
+.pv{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);align-items:center;justify-content:center;flex-direction:column;padding:12px}
+.pv.open{display:flex}.vt{display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.vt button{background:#fff;color:#172333;min-width:42px}.vt .cl{background:#c93434;color:#fff}
+.vs{width:100%;height:calc(100% - 58px);display:flex;align-items:center;justify-content:center;overflow:auto}
+.vs img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center}.zl{color:#fff;font-size:13px;min-width:52px;text-align:center}
+.tot{font-weight:bold;background:var(--hd)}.cr{cursor:pointer}.cr:hover{background:var(--light)}
+.rh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+#modal{background:rgba(10,20,35,.72);z-index:9000}#modal>div{background:var(--card);width:min(900px,100%);max-height:85vh;overflow:auto;border-radius:10px;padding:16px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:8px;z-index:10000;display:none;max-width:90%}
+@page{size:A4 landscape;margin:10mm}
+@media print{body{background:#fff;color:#111}header{background:#fff;color:#111;padding:0 0 10px}.np,button,.pv{display:none!important}main{max-width:none;margin:0;padding:0}.card{border:1px solid #bbb;margin:0 0 10px;padding:10px}.tw{overflow:visible}table{table-layout:fixed;white-space:normal;font-size:8.5px}th,td{padding:4px;white-space:normal;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}.photo{width:62px;height:48px;object-fit:contain}}
+</style></head><body>
+<section id="login" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px"><form id="loginForm" class="card" style="width:min(420px,100%)"><h2>CCTV Alert Monitoring System</h2>
+<label for="lu">Username / Email</label><input id="lu" autocomplete="username" autocapitalize="none" required>
+<label for="lp" style="margin-top:12px">Password</label><input id="lp" type="password" autocomplete="current-password" required>
+<button class="primary" type="submit" id="lb" style="width:100%;margin-top:14px">Login</button><p id="le" class="muted" style="color:var(--dg)"></p></form></section>
+<div id="app" class="hidden">
+<header class="rh"><h1>CCTV Alert Monitoring System</h1><button class="secondary np" id="lo">Logout</button></header>
+<main>
+<section class="card np"><h2 id="eT">Daily Failure Alert Entry</h2>
+<form id="entryForm"><div class="grid">
+ <div><label for="entryDate">Date (DD/MM/YYYY)</label><div class="dt"><input id="entryDate" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" required><input id="entryDatePicker" type="date" aria-label="Choose date"></div></div>
+ <div><label for="entryTime">Time (HH:MM)</label><input id="entryTime" inputmode="numeric" placeholder="00:00" maxlength="5" required></div>
+ <div><label for="line">Select Line</label><select id="line" required><option value="">Select Line</option><option>Line 01</option><option>Line 02</option></select></div>
+ <div><label for="station">Station Name</label><select id="station" required disabled><option value="">First select Line</option></select></div>
+ <div><label for="alertType">Alert Type</label><select id="alertType" required></select></div>
+ <div><label for="falseReason">False Alert Reason</label><select id="falseReason" required disabled><option value="">First select Alert Type</option></select></div>
+ <div id="orW" class="hidden"><label for="otherReason">Enter Other Reason</label><input id="otherReason" placeholder="Enter the reason"></div>
+ <div><label for="camera">Camera Number</label><input id="camera" required placeholder="Enter camera number"></div>
+ <div><label for="photos">False Alert Photos</label><input id="photos" type="file" accept="image/*" multiple></div>
+</div>
+<p class="note" id="stHint">Select Line 01 or Line 02 to display its station list.</p>
+<div class="actions"><button class="primary" type="submit" id="saveBtn">Save Entry</button><button class="secondary" type="button" id="resetBtn">Clear Form</button></div>
+<p class="muted">Each saved entry represents one false alert. Photos are compressed and stored online; all staff see the same records.</p></form></section>
+
+<section class="card np" id="wCard"><h2>Daily Data Entry</h2>
+<form id="wForm"><div class="grid">
+ <div><label for="wDate">Date (DD/MM/YYYY)</label><div class="dt"><input id="wDate" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" required><input id="wDatePicker" type="date" aria-label="Choose date"></div></div>
+ <div><label for="wLine">Select Line</label><select id="wLine" required><option value="">Select Line</option><option>Line 01</option><option>Line 02</option></select></div>
+ <div><label for="wStation">Station Name</label><select id="wStation" required disabled><option value="">First select Line</option></select></div>
+ <div><label for="wType">Alert Type</label><select id="wType" required></select></div>
+ <div><label for="wTotal">Total Alert</label><input id="wTotal" type="number" min="0" step="1" required placeholder="Enter total alerts"></div>
+ <div><label for="wFalse">False Alert</label><input id="wFalse" type="number" min="0" step="1" required placeholder="Enter false alerts"></div>
+ <div><label>Correct Alert (Automatic)</label><input id="wCorrect" readonly value="0"></div>
+ <div><label>Accuracy % (Automatic)</label><input id="wAcc" readonly value="0.00%"></div>
+</div>
+<p class="note">Save each day's figures separately. The Weekly Report adds all daily entries within the selected Report Date range.</p>
+<div class="actions"><button class="primary" type="submit" id="wSave">Save Daily Data</button><button class="secondary" type="button" id="wReset">Clear Form</button></div></form></section>
+
+<section class="card"><div class="rh"><h2>Weekly Report</h2><div class="np muted">Select the reporting week using the date range.</div></div>
+<div class="grid np" style="margin-bottom:14px">
+ <div><label for="rFrom">Report Date (From) — DD/MM/YYYY</label><div class="dt"><input id="rFrom" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10"><input id="rFromP" type="date" aria-label="From"></div></div>
+ <div><label for="rTo">Report Date (To) — DD/MM/YYYY</label><div class="dt"><input id="rTo" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10"><input id="rToP" type="date" aria-label="To"></div></div>
+</div>
+<h3>Weekly Performance Summary</h3>
+<div class="tw"><table><thead><tr><th>Alert Type</th><th>Total Alert</th><th>False Alert</th><th>Correct Alert</th><th>Accuracy %</th></tr></thead><tbody id="wType1"></tbody></table></div>
+<h3>Station-wise Weekly Performance Report</h3>
+<div class="tw"><table><thead><tr><th>Station Name</th><th>Alert Type</th><th>Total Alerts</th><th>Correct</th><th>FALSE</th><th>Accuracy %</th></tr></thead><tbody id="wStn"></tbody></table></div>
+<div class="actions np"><button class="primary" type="button" onclick="window.print()">Print / Save as PDF</button><button class="secondary" type="button" id="exportBtn">Export Backup</button><button class="secondary" type="button" id="importBtn">Import Backup</button><input id="importFile" class="hidden" type="file" accept="application/json,.json"></div>
+</section>
+
+<section class="card"><h2>Daily Failure Alert Records</h2>
+<div class="tw"><table><thead><tr><th>Date &amp; Time</th><th>Line &amp; Station</th><th>Alert Type</th><th>False Alert Reason</th><th>Camera Number</th><th>False Alert Photo(s)</th><th class="np">Actions</th></tr></thead><tbody id="records"></tbody></table></div></section>
+</main></div>
+<div id="modal" class="pv" role="dialog" aria-modal="true"><div>
+ <div class="rh"><h2 id="mTitle">Daily Data Entries</h2><button type="button" class="danger" id="mClose">Close ✕</button></div>
+ <p class="muted">Select an entry to edit or delete. Changes update both weekly reports.</p>
+ <div class="tw"><table><thead><tr><th>Date</th><th>Line &amp; Station</th><th>Alert Type</th><th>Total</th><th>False</th><th>Correct</th><th>Actions</th></tr></thead><tbody id="mRows"></tbody></table></div></div></div>
+<div id="photoViewer" class="pv" role="dialog" aria-modal="true"><div class="vt"><button id="zOut">−</button><span id="zLvl" class="zl">100%</span><button id="zIn">+</button><button id="zRes">Fit</button><button id="vClose" class="cl">Close ✕</button></div><div class="vs" id="vStage"><img id="vImg" alt="Enlarged photo"></div></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const stations={"Line 01":["PIM","STG","BHO","KWA","PGD","DDI","BPI","KHK","RHL","SJO","CVCUG","BDP","MNA","SGT"],"Line 02":["VNZ","AND","ICY","SNDT","GWC","DGK","SAM","PMC","CVCEL","RTO","PRS","RUC","BUN","YER","KNA","RAW"]};
+const alertTypes=[["TRACK - JUMP","TRACK JUMP"],["PERSON - SLIP","PERSON SLIP"],["QUEUE - MANAGER","QUEUE COUNT"],["EDGE - CROSSING","EDGE CROSSING"],["LOITERING","LOITERING"],["ABANDONED","ABANDONMENT"],["INTRUSION","INTRUSION"]];
+const AT=alertTypes.map(x=>x[0]);
+const reasonOptions={"TRACK - JUMP":["Light / Sunlight Effect","Pole Detected as Track Jump","Person Standing Near the Edge but Detected as Track Jump","Poster Image on Train Detected as Track Jump","Person Inside the Train Detected on the Track","Other Reasons"],"PERSON - SLIP":["Light / Sunlight Effect","Person Standing but Detected as Person Slip","Staff Cleaning Activity Detected as Person Slip","Child Standing but Detected as Person Slip","Bag Detected as Person Slip","Other Reasons"],"QUEUE - MANAGER":["Light / Sunlight Effect","Other Reasons"],"EDGE - CROSSING":["Light / Sunlight Effect","Train Stopped at Platform, but Passengers Detected as Edge Crossing","Other Reasons"],"LOITERING":["Light / Sunlight Effect","Object Detected as Loitering","Other Reasons"],"ABANDONED":["Light / Sunlight Effect","Bag Accompanied by a Person but Detected as Abandoned","Other Object Detected as Abandoned","Other Reasons"],"INTRUSION":["Light / Sunlight Effect","Other Reasons"]};
+let db=null,assets=null,dl=null,entries=[],weekly=[],editId=null,wEditId=null,zoom=1;
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const localISO=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const iso2d=i=>i?i.split("-").reverse().join("/"):"";
+function d2iso(v){const m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getFullYear()==+m[3]&&d.getMonth()==+m[2]-1&&d.getDate()==+m[1]?`${m[3]}-${m[2]}-${m[1]}`:null}
+const nid=p=>p+Date.now()+"_"+Math.random().toString(36).slice(2,7);
+const src=p=>/^(data:|\/|https?:)/.test(p)?p:"/_blob/"+p;
+let tt;function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",3500)}
+AT.forEach(()=>{});
+["alertType","wType"].forEach(id=>{$(id).innerHTML=`<option value="">Select Alert Type</option>`+alertTypes.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join("")});
+function fmtDate(el){let v=el.value.replace(/\D/g,"").slice(0,8);if(v.length>4)v=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);else if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2);el.value=v}
+function link(t,p,cb){$(t).addEventListener("input",()=>{fmtDate($(t));const i=d2iso($(t).value);if(i)$(p).value=i;cb&&cb()});$(p).addEventListener("change",()=>{if($(p).value)$(t).value=iso2d($(p).value);cb&&cb()})}
+link("entryDate","entryDatePicker");link("wDate","wDatePicker");link("rFrom","rFromP",rW);link("rTo","rToP",rW);
+$("entryTime").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,4);if(v.length>2)v=v.slice(0,2)+":"+v.slice(2);e.target.value=v});
+function stnSel(l,s,h){$(l).addEventListener("change",()=>{const L=$(l).value,e=$(s);e.innerHTML="";if(!L){e.disabled=true;e.add(new Option("First select Line",""));if(h)$(h).textContent="Select Line 01 or Line 02 to display its station list.";return}e.disabled=false;e.add(new Option("Select Station",""));stations[L].forEach(x=>e.add(new Option(x,x)));if(h)$(h).textContent=L+" selected — "+stations[L].length+" stations available."})}
+stnSel("line","station","stHint");stnSel("wLine","wStation");
+function reasons(sel=""){const t=$("alertType").value,s=$("falseReason");s.innerHTML="";if(!t){s.disabled=true;s.add(new Option("First select Alert Type",""));$("orW").classList.add("hidden");$("otherReason").required=false;return}s.disabled=false;s.add(new Option("Select False Alert Reason",""));reasonOptions[t].forEach(r=>s.add(new Option(r,r)));if(sel)s.value=sel;const o=s.value==="Other Reasons";$("orW").classList.toggle("hidden",!o);$("otherReason").required=o}
+$("alertType").onchange=()=>{reasons();$("otherReason").value=""};
+$("falseReason").onchange=()=>{const o=$("falseReason").value==="Other Reasons";$("orW").classList.toggle("hidden",!o);$("otherReason").required=o;if(!o)$("otherReason").value=""};
+// photos
+function compress(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),"image/jpeg",.82)};im.onerror=()=>rej(new Error("bad image"));im.src=u})}
+async function up(b){return (await assets.upload(b)).id}
+// daily failure alerts
+$("entryForm").addEventListener("submit",async ev=>{ev.preventDefault();
+ const date=d2iso($("entryDate").value),time=$("entryTime").value,line=$("line").value,station=$("station").value,alertType=$("alertType").value,falseReason=$("falseReason").value,otherReason=$("otherReason").value.trim(),camera=$("camera").value.trim();
+ if(!db)return toast("Not connected. Please sign in to Claude.");
+ if(!date)return toast("Enter a valid date in DD/MM/YYYY format.");
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return toast("Enter a valid time in HH:MM (example: 1120 becomes 11:20).");
+ if(!line||!station||!alertType||!falseReason||!camera)return toast("Please complete all required fields.");
+ if(falseReason==="Other Reasons"&&!otherReason)return toast("Please enter the other false alert reason.");
+ const old=editId?entries.find(e=>e.id===editId):null,files=[...$("photos").files],ids=[];let failed=0;
+ if(files.length){if(!assets)toast("Photo upload needs Contributor access. Saving without photos.");else{$("saveBtn").disabled=true;toast("Uploading photos…");for(const f of files){try{ids.push(await up(await compress(f)))}catch(e){failed++}}$("saveBtn").disabled=false}}
+ const item={id:editId||nid(""),date,time,line,station,alertType,falseReason,otherReason:falseReason==="Other Reasons"?otherReason:"",camera,photos:[...(old?.photos||[]),...ids]};
+ try{await db.collection("dailyEntries").doc(item.id).set(item);const w=!!editId;resetForm();toast((w?"Entry updated.":"False alert entry saved.")+(failed?` ${failed} photo(s) failed.`:""))}catch(e){toast("Save failed: "+(e.message||e.code))}});
+function resetForm(){editId=null;$("entryForm").reset();$("station").disabled=true;$("station").innerHTML='<option value="">First select Line</option>';reasons();$("saveBtn").textContent="Save Entry";$("eT").textContent="Daily Failure Alert Entry";$("entryDate").value=iso2d(localISO(new Date()));$("entryDatePicker").value=localISO(new Date())}
+$("resetBtn").onclick=resetForm;
+window.editEntry=id=>{const e=entries.find(x=>x.id===id);if(!e)return;editId=id;$("entryDate").value=iso2d(e.date);$("entryDatePicker").value=e.date;$("entryTime").value=e.time||"";$("line").value=e.line;$("line").dispatchEvent(new Event("change"));$("station").value=e.station;$("alertType").value=e.alertType;reasons(e.falseReason||"");$("otherReason").value=e.otherReason||"";$("camera").value=e.camera;$("saveBtn").textContent="Update Entry";$("eT").textContent="Edit Entry";scrollTo({top:0,behavior:"smooth"})};
+const pend={};
+window.del2=(btn,key,fn)=>{if(pend[key]){delete pend[key];fn()}else{pend[key]=1;const t=btn.textContent;btn.textContent="Tap again to confirm";setTimeout(()=>{delete pend[key];if(btn.isConnected)btn.textContent=t},4000)}};
+window.deleteEntry=(b,id)=>del2(b,"e"+id,()=>db.collection("dailyEntries").doc(id).delete().catch(e=>toast("Delete failed: "+(e.message||e.code))));
+function rRec(){$("records").innerHTML=entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.time||"").localeCompare(String(a.time||""))).map(e=>`<tr><td>${iso2d(e.date)} ${safe(e.time)}</td><td>${safe(e.line)} - ${safe(e.station)}</td><td>${safe(e.alertType)}</td><td>${safe(e.falseReason==="Other Reasons"?(e.otherReason||"Other Reasons"):(e.falseReason||"—"))}</td><td>${safe(e.camera)}</td><td>${(e.photos||[]).map((p,i)=>`<img class="photo" src="${safe(src(p))}" alt="Photo ${i+1}" onclick="openPhoto('${e.id}',${i})">`).join("")||"—"}</td><td class="np"><button class="secondary" onclick="editEntry('${e.id}')">Edit</button> <button class="danger" onclick="deleteEntry(this,'${e.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="7">No records yet.</td></tr>'}
+// daily data + weekly
+function calc(){const t=Number($("wTotal").value),f=Number($("wFalse").value),c=t-f;$("wCorrect").value=Number.isFinite(c)&&c>=0?c:"Invalid";$("wAcc").value=t>0&&f>=0&&f<=t?(c/t*100).toFixed(2)+"%":"0.00%"}
+$("wTotal").oninput=$("wFalse").oninput=calc;
+function resetW(){wEditId=null;$("wForm").reset();$("wStation").disabled=true;$("wStation").innerHTML='<option value="">First select Line</option>';$("wCorrect").value="0";$("wAcc").value="0.00%";$("wSave").textContent="Save Daily Data";$("wDate").value=iso2d(localISO(new Date()));$("wDatePicker").value=localISO(new Date())}
+$("wReset").onclick=resetW;
+$("wForm").addEventListener("submit",async ev=>{ev.preventDefault();
+ const date=d2iso($("wDate").value),line=$("wLine").value,station=$("wStation").value,alertType=$("wType").value,total=Number($("wTotal").value),falseCount=Number($("wFalse").value);
+ if(!db)return toast("Not connected. Please sign in to Claude.");
+ if(!date)return toast("Enter a valid date in DD/MM/YYYY format.");
+ if(!line||!station||!alertType)return toast("Please select Line, Station Name and Alert Type.");
+ if(!Number.isInteger(total)||!Number.isInteger(falseCount)||total<0||falseCount<0||falseCount>total)return toast("False Alert cannot be greater than Total Alert.");
+ const correct=total-falseCount,r={id:wEditId||nid("daily_"),date,line,station,alertType,total,falseCount,correct,accuracy:total?correct/total*100:0};
+ try{await db.collection("weeklyEntries").doc(r.id).set(r);resetW();toast("Daily data saved.")}catch(e){toast("Save failed: "+(e.message||e.code))}});
+const inRange=e=>{const f=d2iso($("rFrom").value),t=d2iso($("rTo").value);return(!f||e.date>=f)&&(!t||e.date<=t)};
+function rW(){const rows=weekly.filter(inRange),by={};
+ rows.forEach(e=>{const x=by[e.alertType]=by[e.alertType]||{t:0,f:0,c:0};x.t+=+e.total||0;x.f+=+e.falseCount||0;x.c+=+e.correct||0});
+ const sum=k=>rows.reduce((s,e)=>s+(+e[k]||0),0),T=sum("total"),F=sum("falseCount"),C=sum("correct");
+ $("wType1").innerHTML=AT.map(t=>{const x=by[t]||{t:0,f:0,c:0};return `<tr class="cr" onclick="openW('type','${t}')"><td>${t}</td><td>${x.t}</td><td>${x.f}</td><td>${x.c}</td><td>${(x.t?x.c/x.t*100:0).toFixed(2)}%</td></tr>`}).join("")+`<tr class="tot"><td>GRAND TOTAL</td><td>${T}</td><td>${F}</td><td>${C}</td><td>${(T?C/T*100:0).toFixed(2)}%</td></tr>`;
+ const g={};rows.forEach(e=>{const k=[e.line,e.station,e.alertType].join("|");const x=g[k]=g[k]||{t:0,f:0,c:0};x.t+=+e.total||0;x.f+=+e.falseCount||0;x.c+=+e.correct||0});
+ let h="";Object.entries(stations).forEach(([L,list])=>list.forEach(s=>AT.forEach((t,i)=>{const x=g[[L,s,t].join("|")]||{t:0,f:0,c:0};h+=`<tr class="cr" onclick="openW('station','${L}','${s}','${t}')">${i===0?`<td rowspan="7"><b>${s}</b></td>`:""}<td>${t}</td><td>${x.t}</td><td>${x.c}</td><td>${x.f}</td><td>${(x.t?x.c/x.t*100:0).toFixed(2)}%</td></tr>`})));
+ $("wStn").innerHTML=h;if($("modal").classList.contains("open"))mRender()}
+let mCtx=null;
+function mRender(){const[m,a,b,c]=mCtx;const rows=weekly.filter(e=>inRange(e)&&(m==="type"?e.alertType===a:e.line===a&&e.station===b&&e.alertType===c)).sort((x,y)=>String(y.date).localeCompare(String(x.date)));
+ $("mTitle").textContent=m==="type"?a+" — Daily Entries":b+" / "+c+" — Daily Entries";
+ $("mRows").innerHTML=rows.map(e=>`<tr><td>${iso2d(e.date)}</td><td>${safe(e.line)} - ${safe(e.station)}</td><td>${safe(e.alertType)}</td><td>${+e.total||0}</td><td>${+e.falseCount||0}</td><td>${+e.correct||0}</td><td><button class="secondary" onclick="editW('${e.id}')">Edit</button> <button class="danger" onclick="delW(this,'${e.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="7">No entries found for this report selection.</td></tr>'}
+window.openW=(...a)=>{mCtx=a;mRender();$("modal").classList.add("open")};
+$("mClose").onclick=()=>$("modal").classList.remove("open");
+window.editW=id=>{const e=weekly.find(x=>x.id===id);if(!e)return;wEditId=id;$("wDate").value=iso2d(e.date);$("wDatePicker").value=e.date;$("wLine").value=e.line;$("wLine").dispatchEvent(new Event("change"));$("wStation").value=e.station;$("wType").value=e.alertType;$("wTotal").value=e.total;$("wFalse").value=e.falseCount;calc();$("wSave").textContent="Update Daily Data";$("modal").classList.remove("open");scrollTo({top:$("wCard").offsetTop-10,behavior:"smooth"})};
+window.delW=(b,id)=>del2(b,"w"+id,()=>{if(wEditId===id)resetW();db.collection("weeklyEntries").doc(id).delete().catch(e=>toast("Delete failed: "+(e.message||e.code)))});
+// backup
+$("exportBtn").onclick=async()=>{if(!dl)return toast("Download not available.");try{await dl.save({filename:"CCTV_Alert_Monitoring_Backup.json",data:JSON.stringify({dailyEntries:entries,weeklyEntries:weekly})})}catch(e){}};
+$("importBtn").onclick=()=>$("importFile").click();
+function d2b(u){const[h,b]=u.split(","),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.match(/:(.*?);/)[1]})}
+$("importFile").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f||!db)return;
+ try{let j=JSON.parse(await f.text());if(Array.isArray(j))j={dailyEntries:j,weeklyEntries:[]};if(!Array.isArray(j.dailyEntries)||!Array.isArray(j.weeklyEntries))throw 0;
+ let n=0,np=0;toast("Importing… please wait");
+ for(const e of j.dailyEntries){if(!e||!e.id)continue;const ph=[];for(const p of(e.photos||[])){if(/^data:/.test(p)){if(assets){try{ph.push(await up(d2b(p)));np++}catch(x){}}}else ph.push(p)}await db.collection("dailyEntries").doc(e.id).set({...e,photos:ph});n++}
+ for(const e of j.weeklyEntries){if(e&&e.id){await db.collection("weeklyEntries").doc(e.id).set(e);n++}}
+ toast(`Imported ${n} records, ${np} photos.`)}catch(e){toast("Invalid backup file.")}};
+// viewer
+const ap=()=>{$("vImg").style.transform=`scale(${zoom})`;$("zLvl").textContent=Math.round(zoom*100)+"%"};
+window.openPhoto=(id,i)=>{const p=entries.find(e=>e.id===id)?.photos?.[i];if(!p)return;zoom=1;$("vImg").src=src(p);ap();$("photoViewer").classList.add("open")};
+const cz=a=>{zoom=Math.max(.25,Math.min(5,zoom+a));ap()};
+$("zIn").onclick=()=>cz(.25);$("zOut").onclick=()=>cz(-.25);$("zRes").onclick=()=>{zoom=1;ap()};
+const cv=()=>{$("photoViewer").classList.remove("open");$("vImg").src=""};
+$("vClose").onclick=cv;$("photoViewer").addEventListener("click",e=>{if(e.target===$("photoViewer"))cv()});
+$("vStage").addEventListener("wheel",e=>{e.preventDefault();cz(e.deltaY<0?.15:-.15)},{passive:false});
+// init
+(function(){const n=new Date(),d=(n.getDay()+6)%7,m=new Date(n);m.setDate(n.getDate()-d);const s=new Date(m);s.setDate(m.getDate()+6);
+ $("rFrom").value=iso2d(localISO(m));$("rFromP").value=localISO(m);$("rTo").value=iso2d(localISO(s));$("rToP").value=localISO(s);
+ $("entryDate").value=$("wDate").value=iso2d(localISO(n));$("entryDatePicker").value=$("wDatePicker").value=localISO(n)})();
+reasons();rRec();rW();
+const SB_URL="__SUPABASE_URL__",SB_KEY="__SUPABASE_ANON_KEY__";
+const sb=supabase.createClient(SB_URL,SB_KEY);
+function colRef(c){return{doc:id=>({set:async d=>{const{error}=await sb.from("records").upsert({id:c+":"+id,col:c,data:d});if(error)throw error},delete:async()=>{const{error}=await sb.from("records").delete().eq("id",c+":"+id);if(error)throw error}}),
+onSnapshot:(ok,err)=>{const load=async()=>{let all=[],f=0;for(;;){const{data,error}=await sb.from("records").select("id,data").eq("col",c).order("id").range(f,f+999);if(error)return err&&err(error);all=all.concat(data);if(data.length<1000)break;f+=1000}ok({docs:all.map(r=>({id:r.id.slice(c.length+1),data:()=>r.data}))})};load();sb.channel("rt-"+c).on("postgres_changes",{event:"*",schema:"public",table:"records",filter:"col=eq."+c},load).subscribe()}}}
+db={collection:colRef};
+assets={upload:async b=>{const p=nid("p")+".jpg",{error}=await sb.storage.from("photos").upload(p,b,{contentType:b.type||"image/jpeg"});if(error)throw error;return{id:sb.storage.from("photos").getPublicUrl(p).data.publicUrl}}};
+dl={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}};
+let started=false;
+function showApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden");if(started)return;started=true;
+ db.collection("dailyEntries").onSnapshot(s=>{entries=s.docs.map(d=>({id:d.id,...d.data()}));rRec()},e=>toast("Load error: "+e.message));
+ db.collection("weeklyEntries").onSnapshot(s=>{weekly=s.docs.map(d=>({id:d.id,...d.data()}));rW()},e=>toast("Load error: "+e.message))}
+function showLogin(){$("app").classList.add("hidden");$("login").classList.remove("hidden")}
+$("loginForm").addEventListener("submit",async ev=>{ev.preventDefault();let u=$("lu").value.trim();if(!u.includes("@"))u+="@cctv.local";$("lb").disabled=true;$("le").textContent="Signing in…";
+ const{error}=await sb.auth.signInWithPassword({email:u,password:$("lp").value});$("lb").disabled=false;$("lp").value="";$("le").textContent=error?"Incorrect username or password.":""});
+$("lo").onclick=()=>sb.auth.signOut();
+sb.auth.onAuthStateChange((_e,ss)=>ss?showApp():showLogin());
+sb.auth.getSession().then(({data})=>data.session?showApp():showLogin());
+</script></body></html>
