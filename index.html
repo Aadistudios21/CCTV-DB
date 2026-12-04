@@ -91,7 +91,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,t
  <div class="tw"><table><thead><tr><th>Date</th><th>Line &amp; Station</th><th>Alert Type</th><th>Total</th><th>False</th><th>Correct</th><th>Actions</th></tr></thead><tbody id="mRows"></tbody></table></div></div></div>
 <div id="photoViewer" class="pv" role="dialog" aria-modal="true"><div class="vt"><button id="zOut">−</button><span id="zLvl" class="zl">100%</span><button id="zIn">+</button><button id="zRes">Fit</button><button id="vClose" class="cl">Close ✕</button></div><div class="vs" id="vStage"><img id="vImg" alt="Enlarged photo"></div></div>
 <div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const stations={"Line 01":["PIM","STG","BHO","KWA","PGD","DDI","BPI","KHK","RHL","SJO","CVCUG","BDP","MNA","SGT"],"Line 02":["VNZ","AND","ICY","SNDT","GWC","DGK","SAM","PMC","CVCEL","RTO","PRS","RUC","BUN","YER","KNA","RAW"]};
@@ -191,7 +191,7 @@ $("vStage").addEventListener("wheel",e=>{e.preventDefault();cz(e.deltaY<0?.15:-.
  $("rFrom").value=iso2d(localISO(m));$("rFromP").value=localISO(m);$("rTo").value=iso2d(localISO(s));$("rToP").value=localISO(s);
  $("entryDate").value=$("wDate").value=iso2d(localISO(n));$("entryDatePicker").value=$("wDatePicker").value=localISO(n)})();
 reasons();rRec();rW();
-const SB_URL="__SUPABASE_URL__",SB_KEY="__SUPABASE_ANON_KEY__";
+const SB_URL="https://vbxzysgochtycdlylkdc.supabase.co",SB_KEY="sb_publishable_t0EB4piOjh_nC8U3ryojLA_ydZBuFPa";
 const sb=supabase.createClient(SB_URL,SB_KEY);
 function colRef(c){return{doc:id=>({set:async d=>{const{error}=await sb.from("records").upsert({id:c+":"+id,col:c,data:d});if(error)throw error},delete:async()=>{const{error}=await sb.from("records").delete().eq("id",c+":"+id);if(error)throw error}}),
 onSnapshot:(ok,err)=>{const load=async()=>{let all=[],f=0;for(;;){const{data,error}=await sb.from("records").select("id,data").eq("col",c).order("id").range(f,f+999);if(error)return err&&err(error);all=all.concat(data);if(data.length<1000)break;f+=1000}ok({docs:all.map(r=>({id:r.id.slice(c.length+1),data:()=>r.data}))})};load();sb.channel("rt-"+c).on("postgres_changes",{event:"*",schema:"public",table:"records",filter:"col=eq."+c},load).subscribe()}}}
@@ -204,7 +204,7 @@ function showApp(){$("login").classList.add("hidden");$("app").classList.remove(
  db.collection("weeklyEntries").onSnapshot(s=>{weekly=s.docs.map(d=>({id:d.id,...d.data()}));rW()},e=>toast("Load error: "+e.message))}
 function showLogin(){$("app").classList.add("hidden");$("login").classList.remove("hidden")}
 $("loginForm").addEventListener("submit",async ev=>{ev.preventDefault();let u=$("lu").value.trim();if(!u.includes("@"))u+="@cctv.local";$("lb").disabled=true;$("le").textContent="Signing in…";
- const{error}=await sb.auth.signInWithPassword({email:u,password:$("lp").value});$("lb").disabled=false;$("lp").value="";$("le").textContent=error?"Incorrect username or password.":""});
+ const{error}=await sb.auth.signInWithPassword({email:u,password:$("lp").value});$("lb").disabled=false;$("lp").value="";$("le").textContent=error?("Login failed: "+error.message+" (tried: "+u+")"):""});
 $("lo").onclick=()=>sb.auth.signOut();
 sb.auth.onAuthStateChange((_e,ss)=>ss?showApp():showLogin());
 sb.auth.getSession().then(({data})=>data.session?showApp():showLogin());
