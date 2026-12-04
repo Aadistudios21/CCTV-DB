@@ -36,7 +36,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,t
 <section id="login" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px"><form id="loginForm" onsubmit="return false" class="card" style="width:min(420px,100%)"><h2>CCTV Alert Monitoring System</h2>
 <label for="lu">Email ID</label><input id="lu" type="email" autocomplete="username" autocapitalize="none" required>
 <label for="lp" style="margin-top:12px">Password</label><input id="lp" type="password" autocomplete="current-password" required>
-<button class="primary" type="submit" id="lb" style="width:100%;margin-top:14px">Login</button><p id="le" class="muted" style="color:var(--dg)"></p></form></section>
+<label style="font-weight:400;margin-top:8px"><input type="checkbox" id="sp" style="width:auto;min-height:0"> Show password</label><button class="primary" type="submit" id="lb" style="width:100%;margin-top:14px">Login</button><p id="le" class="muted" style="color:var(--dg)"></p></form></section>
 
 <div id="app" class="hidden">
 <header class="rh"><h1>CCTV Alert Monitoring System</h1><button class="secondary np" id="lo">Logout</button></header>
@@ -232,9 +232,10 @@ function showApp(){$("login").classList.add("hidden");$("app").classList.remove(
  db.collection("dailyEntries").onSnapshot(s=>{entries=s.docs.map(d=>({id:d.id,...d.data()}));rRec()},e=>toast("Load error: "+e.message));
  db.collection("weeklyEntries").onSnapshot(s=>{weekly=s.docs.map(d=>({id:d.id,...d.data()}));rW()},e=>toast("Load error: "+e.message))}
 function showLogin(){$("app").classList.add("hidden");$("login").classList.remove("hidden")}
-$("loginForm").addEventListener("submit",async()=>{$("lb").disabled=true;$("le").textContent="Signing in…";
- const{error}=await sb.auth.signInWithPassword({email:$("lu").value.trim(),password:$("lp").value});$("lb").disabled=false;$("lp").value="";
- $("le").textContent=error?(/invalid login/i.test(error.message)?"Incorrect email or password.":"Login failed: "+error.message):""});
+$("sp").onchange=()=>{$("lp").type=$("sp").checked?"text":"password"};
+$("loginForm").addEventListener("submit",async()=>{const em=$("lu").value.trim(),pw=$("lp").value;$("lb").disabled=true;$("le").textContent="Signing in…";
+ const{error}=await sb.auth.signInWithPassword({email:em,password:pw});$("lb").disabled=false;
+ $("le").textContent=error?(/invalid login/i.test(error.message)?"Incorrect email or password. (email: "+em+", password length: "+pw.length+")":"Login failed: "+error.message):""});
 $("lo").onclick=()=>sb.auth.signOut();
 sb.auth.onAuthStateChange((_e,ss)=>ss?showApp():showLogin());
 sb.auth.getSession().then(({data})=>data.session?showApp():showLogin());
