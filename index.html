@@ -114,7 +114,7 @@ const iso2d=i=>i?i.split("-").reverse().join("/"):"";
 function d2iso(v){const m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getFullYear()==+m[3]&&d.getMonth()==+m[2]-1&&d.getDate()==+m[1]?`${m[3]}-${m[2]}-${m[1]}`:null}
 const nid=p=>p+Date.now()+"_"+Math.random().toString(36).slice(2,7);
 const src=p=>/^(data:|\/|https?:)/.test(p)?p:"/_blob/"+p;
-let tt;function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",3500)}
+let tt;function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",/fail|error/i.test(t)?20000:3500);e.onclick=()=>e.style.display="none"}
 AT.forEach(()=>{});
 ["alertType","wType"].forEach(id=>{$(id).innerHTML=`<option value="">Select Alert Type</option>`+alertTypes.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join("")});
 function fmtDate(el){let v=el.value.replace(/\D/g,"").slice(0,8);if(v.length>4)v=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);else if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2);el.value=v}
@@ -142,10 +142,10 @@ $("entryForm").addEventListener("submit",async ev=>{ev.preventDefault();
  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return toast("Enter a valid time in HH:MM (example: 1120 becomes 11:20).");
  if(!line||!station||!alertType||!falseReason||!camera)return toast("Please complete all required fields.");
  if(falseReason==="Other Reasons"&&!otherReason)return toast("Please enter the other false alert reason.");
- const old=editId?entries.find(e=>e.id===editId):null,files=picked.slice(),ids=[];let failed=0;
- if(files.length){if(!assets)toast("Photo upload needs Contributor access. Saving without photos.");else{$("saveBtn").disabled=true;toast("Uploading photos…");for(const f of files){try{ids.push(await up(await compress(f)))}catch(e){failed++}}$("saveBtn").disabled=false}}
+ const old=editId?entries.find(e=>e.id===editId):null,files=picked.slice(),ids=[];let failed=0,lastErr="";
+ if(files.length){if(!assets)toast("Photo upload needs Contributor access. Saving without photos.");else{$("saveBtn").disabled=true;toast("Uploading photos…");for(const f of files){try{ids.push(await up(await compress(f)))}catch(e){failed++;lastErr=e&&(e.message||e.error||JSON.stringify(e))}}$("saveBtn").disabled=false}}
  const item={id:editId||nid(""),date,time,line,station,alertType,falseReason,otherReason:falseReason==="Other Reasons"?otherReason:"",camera,photos:[...(old?.photos||[]),...ids]};
- try{await db.collection("dailyEntries").doc(item.id).set(item);const w=!!editId;resetForm();toast((w?"Entry updated.":"False alert entry saved.")+(failed?` ${failed} photo(s) failed.`:""))}catch(e){toast("Save failed: "+(e.message||e.code))}});
+ try{await db.collection("dailyEntries").doc(item.id).set(item);const w=!!editId;resetForm();toast((w?"Entry updated.":"False alert entry saved.")+(failed?` ${failed} photo(s) failed: ${lastErr}`:""))}catch(e){toast("Save failed: "+(e.message||e.code))}});
 function resetForm(){picked=[];rPick();editId=null;$("entryForm").reset();$("station").disabled=true;$("station").innerHTML='<option value="">First select Line</option>';reasons();$("saveBtn").textContent="Save Entry";$("eT").textContent="Daily Failure Alert Entry";$("entryDate").value=iso2d(localISO(new Date()));$("entryDatePicker").value=localISO(new Date())}
 $("resetBtn").onclick=resetForm;
 window.editEntry=id=>{const e=entries.find(x=>x.id===id);if(!e)return;editId=id;$("entryDate").value=iso2d(e.date);$("entryDatePicker").value=e.date;$("entryTime").value=e.time||"";$("line").value=e.line;$("line").dispatchEvent(new Event("change"));$("station").value=e.station;$("alertType").value=e.alertType;reasons(e.falseReason||"");$("otherReason").value=e.otherReason||"";$("camera").value=e.camera;$("saveBtn").textContent="Update Entry";$("eT").textContent="Edit Entry";scrollTo({top:0,behavior:"smooth"})};
